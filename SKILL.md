@@ -21,7 +21,7 @@ The bundled script uses official WeChat APIs directly:
 Default config source:
 
 ```text
-~/.config/md2wechat/config.yaml
+~/.config/wechat-official-draft/config.yaml
 ```
 
 Read only:
@@ -40,6 +40,17 @@ Alternative credentials can be passed through environment variables:
 WECHAT_APPID=...
 WECHAT_SECRET=...
 ```
+
+Initialize config:
+
+```bash
+node "$HOME/.codex/skills/wechat-official-draft/scripts/push_draft.mjs" \
+  init \
+  --appid "your_wechat_appid" \
+  --secret "your_wechat_appsecret"
+```
+
+The init command creates `~/.config/wechat-official-draft/config.yaml` with file mode `600`.
 
 ## Quick Start
 

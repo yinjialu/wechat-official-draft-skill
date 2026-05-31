@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, '..');
+const defaultConfigPath = path.join(process.env.HOME ?? '', '.config/wechat-official-draft/config.yaml');
 
 function usage() {
   return `Usage:
+  push_draft.mjs init --appid <appid> --secret <secret> [--config <path>]
   push_draft.mjs --file article.md --title "Title" --cover cover.png [options]
 
 Options:
@@ -16,9 +18,33 @@ Options:
   --cover <path>         Cover image path; required unless --dry-run
   --out <path>           Response JSON path
   --preview-out <path>   Local rendered HTML preview path
-  --config <path>        Config YAML path; default ~/.config/md2wechat/config.yaml
+  --config <path>        Config YAML path; default ~/.config/wechat-official-draft/config.yaml
   --dry-run              Render local HTML preview without WeChat API calls
 `;
+}
+
+function parseInitArgs(argv) {
+  const args = { config: defaultConfigPath };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    const next = () => {
+      const value = argv[++i];
+      if (value == null) throw new Error(`missing value for ${arg}`);
+      return value;
+    };
+    if (arg === '--appid') args.appid = next();
+    else if (arg === '--secret') args.secret = next();
+    else if (arg === '--config') args.config = next();
+    else if (arg === '--help' || arg === '-h') {
+      console.log(usage());
+      process.exit(0);
+    } else {
+      throw new Error(`unknown init argument: ${arg}`);
+    }
+  }
+  if (!args.appid) throw new Error('init requires --appid');
+  if (!args.secret) throw new Error('init requires --secret');
+  return args;
 }
 
 function parseArgs(argv) {
@@ -27,7 +53,7 @@ function parseArgs(argv) {
     digest: '',
     out: '',
     previewOut: '',
-    config: path.join(process.env.HOME ?? '', '.config/md2wechat/config.yaml'),
+    config: defaultConfigPath,
     dryRun: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -60,6 +86,15 @@ function parseArgs(argv) {
   if ([...args.digest].length > 128) throw new Error('--digest must be 128 characters or fewer');
   if ([...args.author].length > 16) throw new Error('--author must be 16 characters or fewer');
   return args;
+}
+
+function initConfig(args) {
+  const configPath = path.resolve(args.config);
+  fs.mkdirSync(path.dirname(configPath), { recursive: true, mode: 0o700 });
+  const content = `wechat:\n  appid: ${args.appid}\n  secret: ${args.secret}\n`;
+  fs.writeFileSync(configPath, content, { mode: 0o600 });
+  fs.chmodSync(configPath, 0o600);
+  console.log(JSON.stringify({ success: true, config: configPath }, null, 2));
 }
 
 function yamlValue(text, key) {
@@ -213,7 +248,12 @@ function renderHtml(markdown, imageUrlBySource = new Map()) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  if (argv[0] === 'init') {
+    initConfig(parseInitArgs(argv.slice(1)));
+    return;
+  }
+  const args = parseArgs(argv);
   const articlePath = path.resolve(args.file);
   const markdown = fs.readFileSync(articlePath, 'utf8');
   const images = collectImages(markdown, articlePath);
