@@ -311,7 +311,14 @@ async function main() {
   console.log(JSON.stringify({ success: true, draft, saved: responseOut, preview: previewOut }, null, 2));
 }
 
+const IP_WHITELIST_URL = 'https://developers.weixin.qq.com/platform?tab1=basicInfo&tab2=dev';
+
 main().catch((error) => {
-  console.error(JSON.stringify({ success: false, error: error.message, details: error.response ?? null }, null, 2));
+  const output = { success: false, error: error.message, details: error.response ?? null };
+  if (error.response?.errcode === 40164 || /not in whitelist/.test(error.message)) {
+    const ip = error.message.match(/invalid ip ([\d.]+)/)?.[1];
+    output.hint = `Current IP${ip ? ` ${ip}` : ''} is not in the WeChat IP whitelist. Add it at: ${IP_WHITELIST_URL}`;
+  }
+  console.error(JSON.stringify(output, null, 2));
   process.exit(1);
 });

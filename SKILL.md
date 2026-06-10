@@ -100,7 +100,7 @@ Future template extensions should be added behind script options or small refere
 
 ## Failure Handling
 
-- If token retrieval fails with an IP whitelist error, tell the user to add the current machine/server IP in the WeChat Official Account backend.
+- If token retrieval fails with an IP whitelist error (`errcode` 40164), tell the user the blocked IP from the error message and ask them to add it at <https://developers.weixin.qq.com/platform?tab1=basicInfo&tab2=dev> (WeChat Official Account backend → 设置与开发 → IP 白名单). The script also prints this link in its `hint` field.
 - If image upload fails, check local file existence and image size/type first.
 - If draft creation fails with title/digest/content errors, shorten metadata or simplify HTML.
 - If credentials are missing, ask the user to configure `WECHAT_APPID` / `WECHAT_SECRET` or the config file above.
