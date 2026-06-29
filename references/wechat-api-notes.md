@@ -6,6 +6,7 @@
 - Inline image: `POST https://api.weixin.qq.com/cgi-bin/media/uploadimg?access_token=...`
 - Cover image material: `POST https://api.weixin.qq.com/cgi-bin/material/add_material?access_token=...&type=image`
 - Draft create: `POST https://api.weixin.qq.com/cgi-bin/draft/add?access_token=...`
+- Draft update: `POST https://api.weixin.qq.com/cgi-bin/draft/update?access_token=...`
 
 ## Common Errors
 
@@ -19,6 +20,7 @@
 
 - Draft title must be 32 characters or fewer.
 - Digest must be 128 characters or fewer.
+- Updating an existing draft uses the draft `media_id`, a zero-based `index`, and a single `articles` object.
 - Inline content images should use URLs returned by `media/uploadimg`.
 - Cover images must use a `media_id` from permanent material upload.
 - Do not include local file paths in final article HTML.
